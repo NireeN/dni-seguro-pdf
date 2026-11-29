@@ -2,7 +2,7 @@
 
 > A single HTML file that puts both sides of an ID card on an A4 page, in grayscale, with a diagonal watermark and black redaction boxes. Your photos are processed inside your browser.
 
-**This is a modified version by NireeN** of the original tool by **Albert Puig / MiniTools**. See [Credits](#credits--créditos).
+**This is a modified version by NireeN, with help from Claude,** of the original tool by **Albert Puig / MiniTools**. See [Credits](#credits--créditos).
 
 [Español](#español) · [English](#english)
 
@@ -88,7 +88,7 @@ Before sending the copy, open the file and check that everything you meant to hi
 
 - **Creador original / Original author:** **[Albert Puig](https://github.com/mecsocse) / [MiniTools](https://getminitools.com/)**. Idea y versión original de la herramienta · Idea and original tool.
 - **Contribución / Contribution:** [@otger](https://github.com/otger) — marca de agua ajustada a cada tarjeta y exportación recortada · card-fitted watermark and cropped export.
-- **Versión modificada / Modified version:** **[NireeN](https://github.com/NireeN)**.
+- **Versión modificada / Modified version:** **[NireeN](https://github.com/NireeN)**, con la ayuda de [Claude](https://claude.com/claude-code) (Anthropic) · with help from [Claude](https://claude.com/claude-code) (Anthropic).
 - **Versión original / Original version:** [demo en GitHub Pages](https://mecsocse.github.io/dni-seguro-pdf/). No incluye los cambios de esta versión y lo indicado en este documento no se aplica a ella · It does not include the changes in this version, and this document does not describe it.
 
 ### Cambios de esta versión · Changes in this version
