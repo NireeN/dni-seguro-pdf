@@ -1,68 +1,107 @@
-# Offline ID Card Watermark & Redact Tool (Single HTML File · MIT)
+# DNI Seguro · ID Safe Copy
 
-> Zero-server, zero-dependency HTML5 Canvas utility to combine both sides of an ID card, driver's license, or passport in **grayscale**, stamp a **card-fitted diagonal watermark**, and permanently **blackout or pixelate** sensitive numbers completely offline inside your browser.
+> A single HTML file that puts both sides of an ID card on an A4 page, in grayscale, with a diagonal watermark and black redaction boxes. Your photos are processed inside your browser.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb)](https://mecsocse.github.io/dni-seguro-pdf/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**This is a modified version by NireeN** of the original tool by **Albert Puig / MiniTools**. See [Credits](#credits--créditos).
+
+[Español](#español) · [English](#english)
 
 ---
 
-## English Documentation
+## Español
 
-### Why this exists
+Une las dos caras del DNI/NIE en un folio A4, en blanco y negro, con una marca de agua diagonal y rectángulos negros sobre los datos que no haga falta enviar. Todo se procesa en tu navegador.
 
-Hotels, landlords, vacation rentals, gyms, and administrative forms routinely ask for a scan of both sides of a national ID or driver's license. Sending full-color, unredacted scans to third parties or uploading them to ad-heavy "cloud PDF converters" creates permanent identity-theft exposure.
+### Uso
 
-Most cybersecurity agencies (EU GDPR authorities / INCIBE / NIST guidance) recommend keeping ID copies:
-1. **In Black & White (Grayscale)** — harder to reuse in automated color/liveness spoofing.
-2. **With a specific Diagonal Watermark** fitted directly across the ID card indicating recipient and purpose.
-3. **With non-essential fields Redacted/Pixelated** (such as card support numbers, signatures, or CAN codes).
+1. Descarga la carpeta y abre `index.html` con doble clic. No hay que instalar nada.
+2. **Sube tus fotos:** arrastra el anverso y el reverso, o pulsa en cada zona. Con **Ajustar** puedes girar, enderezar y recortar cada foto.
+3. **Tapa y marca:**
+   - Elige **Tapar** y arrastra sobre lo que no necesiten.
+   - Con **Mover**, pulsa un rectángulo para arrastrarlo, cambiar su tamaño o borrarlo.
+   - Escribe en la marca de agua para quién es la copia y para qué, y la fecha.
+4. **Descarga:** **Guardar PDF (A4)**, o bien PNG o JPG (folio completo o solo las tarjetas).
+5. Pulsa **Borrar todo** al terminar.
 
-### Features & Security Guarantees
+Antes de enviar la copia, abre el archivo y revisa que todo lo que querías tapar está tapado.
 
-- **100% Auditable Single File (`index.html`, zero external scripts/CDNs):** Zero `fetch()`, zero telemetry, zero fonts loaded over the network. Works completely offline even after saving locally (`File → Save Page As`).
-- **True Grayscale Conversion (Safari/iOS Safe):** Avoids `ctx.filter` browser bugs by converting luminance per pixel directly via `0.299R + 0.587G + 0.114B`.
-- **Card-Clipped 3-Line Auto-Fit Watermark + Cropped PNG Export:** Keeps the entire custom watermark readable inside each card frame and exports either full A4 (`1240 × 1754 px` @ 150 DPI, ISO/IEC 7810 ID-1 `85.6 × 54 mm` scale) or tight card-cropped PNGs.
-- **Irreversible Blackout & Mosaic Pixelation:** Drag boxes directly over sensitive fields (CAN, serial number, signature). Pixelated areas are downsampled directly on Canvas before watermarking so original digits cannot be reconstructed in PDF editors.
-- **Instant `EN / ES` Language Toggle:** Automatically defaults to English or Spanish based on `navigator.language`, with one-click switching.
-- **Direct Export:** Download A4 `.png`, tight **Cropped PNG**, or save cleanly as A4 `.pdf` via native `@media print`.
+### Funciones
+
+- Anverso y reverso a escala de tarjeta ID-1 (85,6 × 54 mm) sobre A4 (`1240 × 1754 px`).
+- Blanco y negro opcional.
+- Marca de agua dentro de cada tarjeta o en todo el folio, con aviso si está vacía o es la genérica.
+- Rectángulos negros que sustituyen los píxeles de la imagen exportada, con **Deshacer** y **Limpiar**.
+- Al cambiar, ajustar o quitar una foto se borran sus rectángulos.
+- Los PNG y JPG se generan de nuevo, sin los datos EXIF (ubicación, modelo del móvil) de las fotos originales.
+- El PDF se imprime sin encabezados ni pies del navegador.
+- Interfaz en español e inglés, para escritorio y móvil.
+
+### Privacidad y límites
+
+- La página no incluye código que envíe o guarde tus fotos, no carga recursos externos. Sus únicos enlaces son los de los créditos, que solo abren otra web si pulsas en ellos. Una política de seguridad (CSP) impide además que cargue recursos de fuera o haga peticiones de datos.
+- Eso **no protege** de extensiones del navegador, de un equipo comprometido ni de la sincronización en la nube de tus fotos o de la carpeta de descargas.
+- La marca de agua dificulta la reutilización de la copia, pero no la impide.
+- Cada organización decide qué copia acepta: comprueba qué datos necesitan antes de taparlos.
+- Si vuelves a descargar o modificas `index.html`, revísalo de nuevo.
+
+---
+
+## English
+
+Combines both sides of an ID card or driver's license on an A4 page, in grayscale, with a diagonal watermark and black boxes over the data you do not need to send. Everything is processed in your browser.
 
 ### Usage
 
-1. Download [`index.html`](index.html) or launch the [Live GitHub Pages Demo](https://mecsocse.github.io/dni-seguro-pdf/).
-2. Select front and back photos (nothing leaves browser RAM).
-3. Select **Blackout Box** or **Pixelate Zone** and drag over unnecessary numbers/signatures.
-4. Customize the watermark text (e.g. `ID COPY - APARTMENT LEASE ONLY - NOV 2026`).
-5. Click **Download A4 PNG**, **Cropped PNG**, or **Save PDF (A4)**.
+1. Download the folder and double-click `index.html`. Nothing to install.
+2. **Add your photos:** drop the front and back, or click each area. Use **Adjust** to rotate, straighten and crop each photo.
+3. **Redact and watermark:**
+   - Choose **Redact** and drag over anything they do not need.
+   - With **Move**, tap a box to drag it, resize it or delete it.
+   - Say in the watermark who the copy is for and why, and the date.
+4. **Download:** **Save PDF (A4)**, or PNG / JPG (full page or cards only).
+5. Press **Delete all** when you are done.
 
-If you need multi-page batch layout and direct mobile `.pdf` file export (especially convenient on Android/iOS), there is also a free full web composer:
-- **English:** [MiniTools ID Card Watermark & Redact PDF](https://getminitools.com/id-card-watermark-pdf/)
-- **Español:** [MiniTools DNI Dos Caras Protegido en PDF](https://getminitools.com/es/dni-dos-caras-en-pdf/)
-- **Português:** [MiniTools Documento Frente e Verso em PDF](https://getminitools.com/pt/documento-frente-e-verso-pdf/)
+Before sending the copy, open the file and check that everything you meant to hide is hidden.
 
----
+### Features
 
-## Documentación en Español
+- Front and back at ID-1 card scale (85.6 × 54 mm) on A4 (`1240 × 1754 px`).
+- Optional grayscale.
+- Watermark inside each card or across the page, with a warning when it is empty or generic.
+- Black boxes that replace the pixels of the exported image, with **Undo** and **Clear**.
+- Changing, adjusting or removing a photo deletes its boxes.
+- PNG and JPG files are generated anew, without the EXIF data (location, phone model) of the original photos.
+- The PDF prints without browser headers or footers.
+- English and Spanish interface, for desktop and mobile.
 
-Utilidad abierta en **un único archivo HTML (`index.html`)** sin librerías externas ni peticiones de red para juntar las dos caras del DNI/NIE en **blanco y negro**, cruzar una **marca de agua diagonal ajustada a la tarjeta** y **tapar o pixelar datos sensibles** (CAN, número de soporte, equipo o firma) 100% en la memoria Canvas del navegador.
+### Privacy and limits
 
-### Novedades (v1.1 — con mejoras de la comunidad)
-
-- **💧 Texto ajustado dentro de cada cara del DNI + `✂️ PNG recortado` (PR #1 de [@otger](https://github.com/otger)):** Dibuja 3 líneas diagonales centradas y autoescaladas dentro de los bordes de cada tarjeta para que el texto siempre se lea completo, además de permitir descargar solo la zona recortada de las tarjetas.
-- **⬛ Censura y pixelado irreversible (petición de la comunidad):** Selecciona `+ Rectángulo Negro` o `+ Pixelar Zona` y arrastra sobre el CAN, nº de soporte o firma antes de exportar. Los píxeles se reescriben directamente sobre el lienzo HTML5, de modo que ningún editor PDF puede levantar la caja negra para ver debajo.
-- **🌐 Selector instantáneo `ES / EN`:** Detecta el idioma del navegador automáticamente y permite alternar español/inglés en un clic.
-- **🪪 Tamaño real de tarjeta ISO ID-1 (85,6 × 54 mm)** sobre folio A4 (`1240 × 1754 px`).
-
-### Uso rápido
-
-1. Abre la **[Demo en GitHub Pages](https://mecsocse.github.io/dni-seguro-pdf/)** o descarga `index.html` para ejecutarlo incluso sin conexión a internet.
-2. Sube el anverso y reverso del DNI.
-3. Marca **Rectángulo Negro** o **Pixelar Zona** y tapa los campos prescindibles según el trámite (consulta nuestra [Guía AEPD/INCIBE](https://getminitools.com/es/guias/enviar-dni-seguro-marca-de-agua-aepd/) para hoteles, alquileres y KYC).
-4. Descarga en **PNG (A4)**, **PNG recortado** o pulsa **Guardar PDF (A4)** con `Ctrl+P`.
-5. Para generar directamente un binario `.pdf` multipágina desde el móvil iOS/Android sin pasar por el diálogo de impresión: **[MiniTools DNI Dos Caras en PDF](https://getminitools.com/es/dni-dos-caras-en-pdf/)**.
+- The page has no code that sends or stores your photos, loads no external resources. Its only links are in the credits, and they open another website only if you click them. A Content Security Policy also stops it from loading outside resources or making data requests.
+- That does **not** protect you from browser extensions, a compromised device, or cloud sync of your photos or downloads folder.
+- A watermark makes a copy harder to reuse, but does not prevent it.
+- Each organization decides which copies it accepts: check what they need before redacting.
+- If you download `index.html` again or modify it, review it again.
 
 ---
 
-## License
+## Credits · Créditos
 
-MIT License — see [`LICENSE`](LICENSE).
+- **Creador original / Original author:** **[Albert Puig](https://github.com/mecsocse) / [MiniTools](https://getminitools.com/)**. Idea y versión original de la herramienta · Idea and original tool.
+- **Contribución / Contribution:** [@otger](https://github.com/otger) — marca de agua ajustada a cada tarjeta y exportación recortada · card-fitted watermark and cropped export.
+- **Versión modificada / Modified version:** **[NireeN](https://github.com/NireeN)**.
+- **Versión original / Original version:** [demo en GitHub Pages](https://mecsocse.github.io/dni-seguro-pdf/). No incluye los cambios de esta versión y lo indicado en este documento no se aplica a ella · It does not include the changes in this version, and this document does not describe it.
+
+### Cambios de esta versión · Changes in this version
+
+- Política de seguridad y eliminación de los enlaces externos de la página · Content Security Policy and removal of in-page external links.
+- Nueva interfaz en tres pasos · New three-step interface.
+- Girar, enderezar y recortar · Rotate, straighten and crop.
+- Edición de los rectángulos negros; se elimina el pixelado · Editable black boxes; pixelation removed.
+- Exportación JPG y borrado de todo · JPG export and delete all.
+- PDF sin encabezados del navegador y corrección del idioma de la marca de agua · PDF without browser headers and watermark language fix.
+
+---
+
+## License · Licencia
+
+MIT License — Copyright (c) 2026 Albert Puig / MiniTools. See [`LICENSE`](LICENSE).
