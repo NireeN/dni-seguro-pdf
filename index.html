@@ -8,6 +8,7 @@
   <title>Documento</title>
   <!--
 Original tool by Albert Puig / MiniTools. Card watermark and cropped export contributed by @otger.
+Unreadable photo warning based on a proposal by @superandoni.
 Modified version by NireeN, with help from Claude (Anthropic).
 
 MIT License
@@ -183,6 +184,7 @@ SOFTWARE.
               <span class="drop-text" data-i18n="drop">Drop a photo or click</span>
               <img id="thumb-front" alt="" hidden>
             </label>
+            <p class="warn" id="load-warn-front" role="alert" hidden></p>
             <div class="slot-actions" id="actions-front" hidden>
               <button type="button" class="pill" onclick="openEditor('front')"><svg class="ico"><use href="#i-crop"/></svg><span data-i18n="adjust">Adjust</span></button>
               <button type="button" class="pill pill-danger" id="rm-front" onclick="removeSide('front')"><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="remove">Remove</span></button>
@@ -196,6 +198,7 @@ SOFTWARE.
               <span class="drop-text" data-i18n="drop">Drop a photo or click</span>
               <img id="thumb-back" alt="" hidden>
             </label>
+            <p class="warn" id="load-warn-back" role="alert" hidden></p>
             <div class="slot-actions" id="actions-back" hidden>
               <button type="button" class="pill" onclick="openEditor('back')"><svg class="ico"><use href="#i-crop"/></svg><span data-i18n="adjust">Adjust</span></button>
               <button type="button" class="pill pill-danger" id="rm-back" onclick="removeSide('back')"><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="remove">Remove</span></button>
@@ -247,7 +250,7 @@ SOFTWARE.
 
     <footer class="credits no-print">
       <p><span data-i18n="creditAuthor">Created by</span> <a href="https://github.com/mecsocse" target="_blank" rel="noopener noreferrer">Albert Puig / MiniTools</a></p>
-      <p><span data-i18n="creditContrib">Contribution:</span> <a href="https://github.com/otger" target="_blank" rel="noopener noreferrer">@otger</a></p>
+      <p><span data-i18n="creditContrib">Contributions:</span> <a href="https://github.com/otger" target="_blank" rel="noopener noreferrer">@otger</a>, <a href="https://github.com/superandoni" target="_blank" rel="noopener noreferrer">@superandoni</a></p>
       <p><span data-i18n="creditModified">Modified version by</span> <a href="https://github.com/NireeN" target="_blank" rel="noopener noreferrer">NireeN</a> <span data-i18n="creditAssistant">with help from</span> <a href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer">Claude (Anthropic)</a></p>
       <p><a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer"><span data-i18n="creditLicense">MIT License</span></a></p>
     </footer>
@@ -312,11 +315,13 @@ SOFTWARE.
         apply: 'Apply',
         placeholder: 'Add the front and back photos to create your copy',
         boxesRemoved: 'The photo changed, so its redaction boxes were removed. Check and redact again.',
-        badImage: 'That file could not be opened as an image. Try a JPG or PNG.',
+        errImage: 'The photo could not be opened. Use a JPG or PNG file.',
+        errHeic: 'This browser cannot open HEIC photos, common on iPhone. Convert it to JPG or PNG, or use Safari 17 or later.',
+        errRead: 'The file could not be read. Try again.',
         outName: 'protected-id-copy',
         outCropName: 'protected-id-cropped',
         creditAuthor: 'Created by',
-        creditContrib: 'Contribution:',
+        creditContrib: 'Contributions:',
         creditModified: 'Modified version by',
         creditAssistant: 'with help from',
         creditLicense: 'MIT License'
@@ -359,11 +364,13 @@ SOFTWARE.
         apply: 'Aplicar',
         placeholder: 'Sube anverso y reverso para generar la copia',
         boxesRemoved: 'La foto ha cambiado y se han quitado sus zonas tapadas. Revisa y vuelve a tapar.',
-        badImage: 'No se ha podido abrir ese archivo como imagen. Prueba con un JPG o PNG.',
+        errImage: 'No se ha podido abrir la foto. Usa un archivo JPG o PNG.',
+        errHeic: 'Este navegador no abre fotos HEIC, habituales en iPhone. Conviértela a JPG o PNG, o usa Safari 17 o posterior.',
+        errRead: 'No se ha podido leer el archivo. Inténtalo de nuevo.',
         outName: 'copia-dni-segura',
         outCropName: 'copia-dni-recortada',
         creditAuthor: 'Creado por',
-        creditContrib: 'Aportación:',
+        creditContrib: 'Aportaciones:',
         creditModified: 'Versión modificada por',
         creditAssistant: 'con la ayuda de',
         creditLicense: 'Licencia MIT'
@@ -380,6 +387,7 @@ SOFTWARE.
     let currentLang = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
     const photos = { front: null, back: null }; // { source, edit, image, gray }
     const loadId = { front: 0, back: 0 }; // discards reads that finish after a removal or a newer file
+    const loadError = { front: null, back: null }; // message key shown under a side that failed to load
     const redacts = []; // { x, y, w, h } in sheet coordinates
     let drawnRects = [];
     let drawMode = null;
@@ -506,6 +514,9 @@ SOFTWARE.
       const drop = $('drop-' + key);
       const thumb = $('thumb-' + key);
       $('actions-' + key).hidden = !photo;
+      const warning = $('load-warn-' + key);
+      warning.hidden = !loadError[key];
+      warning.textContent = loadError[key] ? COPY[currentLang][loadError[key]] : '';
       thumb.hidden = !photo;
       if (photo) thumb.src = photo.thumb;
       else thumb.removeAttribute('src');
@@ -522,12 +533,21 @@ SOFTWARE.
     function loadSide(key, file) {
       if (!file) return;
       const id = ++loadId[key];
-      const fail = () => { if (id === loadId[key]) showToast(COPY[currentLang].badImage); };
+      loadError[key] = null;
+      updateSlot(key);
+      // The earlier photo is removed too, so that it cannot be exported by mistake (idea by @superandoni)
+      const fail = error => {
+        if (id !== loadId[key]) return;
+        removeSide(key);
+        loadError[key] = error;
+        updateSlot(key);
+      };
+      const isHeic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
       const reader = new FileReader();
-      reader.onerror = fail;
+      reader.onerror = () => fail('errRead');
       reader.onload = e => {
         const im = new Image();
-        im.onerror = fail;
+        im.onerror = () => fail(isHeic ? 'errHeic' : 'errImage');
         im.onload = () => {
           if (id !== loadId[key]) return;
           const natW = im.naturalWidth || CARD_W;
@@ -561,6 +581,7 @@ SOFTWARE.
     // Forgets one uploaded image (the file on disk is not touched) and its redaction boxes
     function removeSide(key) {
       loadId[key]++;
+      loadError[key] = null;
       dropRedacts(key);
       photos[key] = null;
       $('f-' + key).value = '';
